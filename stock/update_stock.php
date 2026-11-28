@@ -14,7 +14,9 @@ if (!$stock) {
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $units = filter_input(INPUT_POST, 'units', FILTER_VALIDATE_INT);
-    if ($units === false || $units < 0) $errors[] = 'Units must be zero or a positive number.';
+    if ($units === false || $units === null || $units < 0) {
+    $errors[] = 'Units must be zero or a positive number.';
+}
     if (!$errors) {
         $stmt = mysqli_prepare($conn, 'UPDATE blood_stock SET units=? WHERE id=?');
         mysqli_stmt_bind_param($stmt, 'ii', $units, $id);

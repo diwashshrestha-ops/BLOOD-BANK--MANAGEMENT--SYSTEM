@@ -3,6 +3,7 @@
 **Project:** Blood Bank Management System  
 **Course:** Software Engineering  
 **Responsible Member:** Roshan Dhungel  
+**Tester:** Roshan Dhungel
 **Related Chapter:** Chapter 8 — Software Testing
 
 ## 7.1 Introduction

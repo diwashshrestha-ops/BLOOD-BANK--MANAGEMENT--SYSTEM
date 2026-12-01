@@ -158,13 +158,64 @@ users.id.
 Other relationships shown in the diagram represent
 application operations rather than database foreign keys.
 
-## 4.6 Next Models
+## 4.6 UML Sequence Diagram — Blood Request Approval
 
-The following models will be added to this document:
+This sequence diagram explains how an administrator
+approves a pending blood request.
 
-- UML Sequence Diagram for blood request approval
+The approval process is implemented in
+`requests/approve_request.php`.
+
+```mermaid
+sequenceDiagram
+    actor Admin as Administrator
+    participant Page as Admin Requests Page
+    participant PHP as approve_request.php
+    participant DB as MySQL Database
+
+    Admin->>Page: Click Approve
+    Page->>PHP: POST request ID
+    PHP->>DB: Begin transaction
+    PHP->>DB: Lock pending request
+    DB-->>PHP: Request record
+
+    alt No pending request
+        PHP->>DB: Roll back transaction
+        PHP-->>Admin: Display error
+    else Pending request exists
+        PHP->>DB: Lock matching blood stock
+        DB-->>PHP: Available units
+
+        alt Insufficient stock
+            PHP->>DB: Roll back transaction
+            PHP-->>Admin: Display error
+        else Sufficient stock
+            PHP->>DB: Deduct requested units
+            PHP->>DB: Set status to Approved
+            PHP->>DB: Commit transaction
+            PHP-->>Admin: Display success
+        end
+    end
+```
+
+### Explanation
+
+1. The administrator selects a pending request.
+2. The application receives the request ID.
+3. A database transaction begins.
+4. The pending request and matching stock are locked.
+5. The system checks whether sufficient stock exists.
+6. If stock is sufficient, inventory is reduced and
+   the request status changes to Approved.
+7. Both database changes are committed together.
+8. If approval fails, the transaction is rolled back.
+
+This process helps maintain inventory consistency
+and prevents the same request from being approved twice.
+
+## 4.7 Remaining Models
+
+The following diagrams will be added:
+
 - System Context Diagram
 - Database Entity Relationship Diagram
-
-These models will explain the system's behavior,
-interactions, and database structure.

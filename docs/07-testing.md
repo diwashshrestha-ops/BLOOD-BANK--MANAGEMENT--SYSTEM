@@ -46,8 +46,8 @@ We will record actual execution results after testing. We have not yet establish
 | TC-01 | Admin Login | Enter correct credentials | Administrator can log in | Pass |
 | TC-02 | Admin Login | Enter incorrect password | Login is rejected | Pass |
 | TC-03 | Authentication | Access protected page without login | Redirect to login page | Pass |
-| TC-04 | Registration | Submit valid user information | Account is created | Not Run |
-| TC-05 | Registration | Register using an existing email | Duplicate email is rejected | Not Run |
+| TC-04 | Registration | Submit valid user information | Account is created | Pass |
+| TC-05 | Registration | Register using an existing email | Duplicate email is rejected | Pass |
 | TC-06 | Donor Management | Add valid donor information | Donor record is saved | Not Run |
 | TC-07 | Stock Management | Enter a negative quantity | Update is rejected | Not Run |
 | TC-08 | Stock Management | Submit a missing quantity | Update is rejected | Not Run |

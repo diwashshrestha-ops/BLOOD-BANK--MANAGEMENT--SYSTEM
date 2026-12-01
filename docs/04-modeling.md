@@ -213,9 +213,68 @@ sequenceDiagram
 This process helps maintain inventory consistency
 and prevents the same request from being approved twice.
 
-## 4.7 Remaining Models
+## 4.7 System Context Diagram
 
-The following diagrams will be added:
+The System Context Diagram shows the boundary of our
+Blood Bank Management System and its interactions with
+external users.
 
-- System Context Diagram
-- Database Entity Relationship Diagram
+The system has two main actors:
+
+1. Registered User
+2. Administrator
+
+```mermaid
+flowchart TB
+    U["Registered User"]
+    A["Administrator"]
+    S["Blood Bank Management System"]
+
+    U -->|"Register and login"| S
+    U -->|"Submit blood requests"| S
+    U -->|"View request history"| S
+    S -->|"Account and request feedback"| U
+
+    A -->|"Administrator login"| S
+    A -->|"Manage donors and receivers"| S
+    A -->|"Manage blood stock"| S
+    A -->|"Approve or cancel requests"| S
+    S -->|"Records, stock and request results"| A
+```
+
+### Explanation
+
+**Registered User**
+
+Registered users can create accounts, log in,
+submit blood requests, and view their request history.
+
+**Administrator**
+
+Administrators can manage donor records, receiver
+records, blood stock, and blood requests.
+
+They can approve or cancel pending requests.
+
+**Blood Bank Management System**
+
+The application processes requests from users and
+administrators and stores the relevant information
+in a MySQL database.
+
+### System Boundary
+
+The context diagram represents the complete Blood
+Bank Management System as one application.
+
+The MySQL database is an internal component of the
+system rather than an external actor.
+
+Medical testing, blood compatibility checking,
+and clinical transfusion decisions are outside
+the scope of this academic project.
+
+## 4.8 Remaining Model
+
+The Database Entity Relationship Diagram will be added
+to show the structure of the six database tables.

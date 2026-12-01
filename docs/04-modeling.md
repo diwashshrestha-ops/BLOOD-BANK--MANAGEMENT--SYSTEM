@@ -274,7 +274,155 @@ Medical testing, blood compatibility checking,
 and clinical transfusion decisions are outside
 the scope of this academic project.
 
-## 4.8 Remaining Model
+## 4.8 Database Entity Relationship Diagram
 
-The Database Entity Relationship Diagram will be added
-to show the structure of the six database tables.
+The Blood Bank Management System uses a MySQL database
+to store users, administrators, donors, receivers,
+blood inventory, and blood requests.
+
+The database currently contains six main tables.
+
+```mermaid
+erDiagram
+    USERS ||--o{ BLOOD_REQUESTS : submits
+
+    ADMIN {
+        int id PK
+        string username UK
+        string password
+        datetime created_at
+    }
+
+    USERS {
+        int id PK
+        string name
+        string email UK
+        string phone
+        string password
+        datetime created_at
+    }
+
+    DONORS {
+        int id PK
+        string name
+        string contact
+        date donate_date
+        string blood_group
+        datetime created_at
+    }
+
+    RECEIVERS {
+        int id PK
+        string name
+        string contact
+        date receive_date
+        string blood_group
+        datetime created_at
+    }
+
+    BLOOD_STOCK {
+        int id PK
+        string blood_group UK
+        int units
+    }
+
+    BLOOD_REQUESTS {
+        int id PK
+        int user_id FK
+        string patient_name
+        string blood_group
+        int units
+        string reason
+        string status
+        datetime created_at
+    }
+```
+
+### Explanation of Database Tables
+
+**1. Admin**
+
+The admin table stores administrator account information
+used for administrative authentication.
+
+**2. Users**
+
+The users table stores registered user information,
+including names, emails, phone numbers, and password hashes.
+
+**3. Donors**
+
+The donors table stores donor information, including
+names, contact details, donation dates, and blood groups.
+
+**4. Receivers**
+
+The receivers table stores receiver information,
+including contact details, receiving dates, and blood groups.
+
+**5. Blood Stock**
+
+The blood_stock table stores the recorded number
+of available units for each blood group.
+
+Each blood group has one stock record.
+
+**6. Blood Requests**
+
+The blood_requests table stores requests submitted
+by registered users.
+
+Each request contains a patient name, blood group,
+number of units, reason, status, and creation date.
+
+### Database Relationships
+
+The main foreign-key relationship is:
+
+blood_requests.user_id references users.id
+
+This creates a one-to-many relationship:
+
+- One user can submit multiple blood requests.
+- Each blood request belongs to one registered user.
+
+The foreign key uses ON DELETE CASCADE in the existing
+database schema.
+
+The other tables do not have declared foreign-key
+relationships.
+
+Blood requests are matched with inventory records
+using the blood_group value in application logic.
+
+### Database Constraints
+
+The existing database uses several constraints:
+
+- Primary keys uniquely identify records.
+- User email addresses must be unique.
+- Administrator usernames must be unique.
+- Blood stock records have unique blood groups.
+- Stock quantities cannot be negative.
+- Blood request quantities must be between 1 and 10.
+- Request status can be Pending, Approved, or Cancelled.
+
+The diagram shows the main attributes for readability.
+The actual database also contains password-recovery
+questions and hashed answers.
+
+## 4.9 System Modeling Summary
+
+We created the following models for our existing
+Blood Bank Management System:
+
+1. Conceptual UML Class Diagram
+2. UML Sequence Diagram for Blood Request Approval
+3. System Context Diagram
+4. Database Entity Relationship Diagram
+
+The models represent the existing application's
+structure, interactions, and database organization.
+
+They will support our architectural design,
+software implementation, and testing activities.

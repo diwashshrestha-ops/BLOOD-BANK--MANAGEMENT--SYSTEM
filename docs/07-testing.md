@@ -42,9 +42,9 @@ We will record actual execution results after testing. We have not yet establish
 
 | Test ID | Feature | Test Scenario | Expected Result | Status |
 |---|---|---|---|---|
-| TC-01 | Admin Login | Enter correct credentials | Administrator can log in | Not Run |
-| TC-02 | Admin Login | Enter incorrect password | Login is rejected | Not Run |
-| TC-03 | Authentication | Access protected page without login | Redirect to login page | Not Run |
+| TC-01 | Admin Login | Enter correct credentials | Administrator can log in | Pass |
+| TC-02 | Admin Login | Enter incorrect password | Login is rejected | Pass |
+| TC-03 | Authentication | Access protected page without login | Redirect to login page | Pass |
 | TC-04 | Registration | Submit valid user information | Account is created | Not Run |
 | TC-05 | Registration | Register using an existing email | Duplicate email is rejected | Not Run |
 | TC-06 | Donor Management | Add valid donor information | Donor record is saved | Not Run |
@@ -72,6 +72,46 @@ For each test, we will record:
 - Screenshot or other evidence where appropriate
 
 Only tests that have actually been executed will be marked Pass or Fail.
+### 7.5.1 Administrator Authentication Test Results
+
+**Test Date:** December 1, 2026
+**Testing Type:** Manual Functional Testing
+**Tester:** Enter the actual tester's name
+**Environment:** Windows, XAMPP, PHP, MySQL, Google Chrome
+**Database:** bloodbank_new (local development database)
+
+The first three test cases were executed on the local
+Blood Bank Management System.
+
+| Test ID | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| TC-01 | Valid admin login opens the dashboard | Login successful; dashboard accessible | Pass |
+| TC-02 | Incorrect password is rejected | Invalid login rejected | Pass |
+| TC-03 | Unauthenticated dashboard access is denied | Redirected to admin login page | Pass |
+
+### Test Summary
+
+- Total test cases defined: 13
+- Test cases executed: 3
+- Passed: 3
+- Failed: 0
+- Blocked: 0
+- Not yet executed: 10
+
+### Observations
+
+All three authentication test cases passed.
+
+The administrator could log in using valid credentials.
+An invalid password was rejected.
+Attempting to access the dashboard without authentication
+resulted in redirection to the login page.
+
+No unexpected behavior was reported during these tests.
+
+These results are based on manual testing.
+An automated authentication test suite has not yet
+been implemented.
 
 ## 7.6 Defect Tracking
 

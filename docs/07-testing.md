@@ -1,0 +1,101 @@
+# 7. Software Testing & Validation
+
+**Project:** Blood Bank Management System  
+**Course:** Software Engineering  
+**Responsible Member:** Roshan Dhungel  
+**Related Chapter:** Chapter 8 — Software Testing
+
+## 7.1 Introduction
+
+Software testing helps us check whether the application works according to its requirements.
+
+For our Blood Bank Management System, we will test the existing features, including user authentication, donor management, blood stock updates, and blood request processing.
+
+We will compare actual results with expected results and record any problems found during testing.
+
+## 7.2 Testing Environment
+
+The application is developed using:
+
+- PHP
+- MySQL/MariaDB
+- Apache through XAMPP
+- Google Chrome or another web browser
+- Windows
+- Visual Studio Code
+
+We will test the application locally using XAMPP and a separate database containing test data.
+
+## 7.3 Testing Approach
+
+We plan to perform functional testing, input validation testing, and integration testing.
+
+**Functional Testing:** Check whether individual features behave according to their requirements.
+
+**Input Validation Testing:** Check how the application handles invalid or missing inputs.
+
+**Integration Testing:** Check whether connected operations work together, particularly blood request approval and inventory deduction.
+
+We will record actual execution results after testing. We have not yet established formal Test-Driven Development or an automated test suite.
+
+## 7.4 Initial Test Cases
+
+| Test ID | Feature | Test Scenario | Expected Result | Status |
+|---|---|---|---|---|
+| TC-01 | Admin Login | Enter correct credentials | Administrator can log in | Not Run |
+| TC-02 | Admin Login | Enter incorrect password | Login is rejected | Not Run |
+| TC-03 | Authentication | Access protected page without login | Redirect to login page | Not Run |
+| TC-04 | Registration | Submit valid user information | Account is created | Not Run |
+| TC-05 | Registration | Register using an existing email | Duplicate email is rejected | Not Run |
+| TC-06 | Donor Management | Add valid donor information | Donor record is saved | Not Run |
+| TC-07 | Stock Management | Enter a negative quantity | Update is rejected | Not Run |
+| TC-08 | Stock Management | Submit a missing quantity | Update is rejected | Not Run |
+| TC-09 | Blood Request | Submit a valid blood request | Request is saved as Pending | Not Run |
+| TC-10 | Blood Approval | Approve a request with sufficient stock | Status becomes Approved and stock decreases | Not Run |
+| TC-11 | Blood Approval | Approve a request without sufficient stock | Approval is rejected and stock remains unchanged | Not Run |
+| TC-12 | Blood Approval | Attempt to approve the same request twice | Second approval is rejected without another deduction | Not Run |
+| TC-13 | Blood Request | Cancel a pending request | Status becomes Cancelled | Not Run |
+
+## 7.5 Test Execution
+
+Each test will be executed on the local application.
+
+For each test, we will record:
+
+- Test ID
+- Date
+- Tester
+- Input or action performed
+- Expected result
+- Actual result
+- Pass or Fail status
+- Screenshot or other evidence where appropriate
+
+Only tests that have actually been executed will be marked Pass or Fail.
+
+## 7.6 Defect Tracking
+
+If a test fails, we will record:
+
+1. The problem and steps needed to reproduce it.
+2. The affected PHP file or module.
+3. The expected and actual behavior.
+4. The proposed correction.
+5. The GitHub commit or Pull Request containing the fix.
+6. The result of testing the corrected version.
+
+## 7.7 Code Review and Quality Management
+
+We use GitHub branches and Pull Requests to manage changes.
+
+For future changes, we plan to ask another team member to review the code before merging it into the main branch.
+
+Reviewers should check whether the change matches the requirements, avoids unnecessary modifications, and has been tested.
+
+We will record completed reviews as evidence rather than claiming formal inspections or automated CI/CD that have not been performed.
+
+## 7.8 Conclusion
+
+Testing will help our team identify defects and verify the reliability of the existing Blood Bank Management System.
+
+The results will be used to guide further improvements and support the final Software Engineering documentation.

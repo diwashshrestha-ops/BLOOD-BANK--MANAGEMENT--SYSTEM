@@ -51,12 +51,11 @@ We will record actual execution results after testing. We have not yet establish
 | TC-06 | Donor Management | Add valid donor information | Donor record is saved | Pass |
 | TC-07 | Stock Management | Enter a negative quantity | Update is rejected | Pass |
 | TC-08 | Stock Management | Submit a missing quantity | Update is rejected | Pass |
-| TC-09 | Blood Request | Submit a valid blood request | Request is saved as Pending | Not Run |
-| TC-10 | Blood Approval | Approve a request with sufficient stock | Status becomes Approved and stock decreases | Not Run |
-| TC-11 | Blood Approval | Approve a request without sufficient stock | Approval is rejected and stock remains unchanged | Not Run |
-| TC-12 | Blood Approval | Attempt to approve the same request twice | Second approval is rejected without another deduction | Not Run |
-| TC-13 | Blood Request | Cancel a pending request | Status becomes Cancelled | Not Run |
-
+| TC-09 | Blood Request | Submit a valid blood request | Request is saved as Pending | Pass |
+| TC-10 | Blood Approval | Approve a request with sufficient stock | Status becomes Approved and stock decreases | Pass |
+| TC-11 | Blood Approval | Approve a request without sufficient stock | Approval is rejected and stock remains unchanged | Pass |
+| TC-12 | Blood Approval | Attempt to approve the same request twice | Second approval is rejected without another deduction | Fail |
+| TC-13 | Blood Request | Cancel a pending request | Status becomes Cancelled | Pass |
 ## 7.5 Test Execution
 
 Each test will be executed on the local application.
@@ -77,7 +76,7 @@ Only tests that have actually been executed will be marked Pass or Fail.
 
 **Test Date:** December 1, 2026
 **Testing Type:** Manual Functional Testing
-**Tester:** Enter the actual tester's name
+**Tester:** Roshan
 **Environment:** Windows, XAMPP, PHP, MySQL, Google Chrome
 **Database:** bloodbank_new (local development database)
 
@@ -187,6 +186,48 @@ Screenshots were captured as testing evidence.
 - Failed: 0
 - Blocked: 0
 - Remaining: 5
+### 7.5.6 Blood Request Processing Test Results
+
+**Test Date:** December 2, 2026  
+**Testing Type:** Manual Functional and Integration Testing  
+**Database:** bloodbank_new
+
+| Test ID | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| TC-09 | Valid request is saved as Pending | Request successfully submitted with Pending status | Pass |
+| TC-10 | Approval deducts stock once | Request approved and stock decreased | Pass |
+| TC-11 | Insufficient stock prevents approval | Approval rejected and stock unchanged | Pass |
+| TC-12 | Second approval is rejected without another stock deduction | Request displayed as Approved and stock remained unchanged; expected error message was not observed | Fail - feedback requires investigation |
+| TC-13 | Pending request can be cancelled | Request status changed to Cancelled | Pass |
+
+#### TC-12 Observation
+
+The same blood request was opened in two browser tabs. The first approval succeeded. When the approval action was attempted from the second tab, the request displayed as Approved, and the blood stock quantity remained unchanged.
+
+The expected error message, "Pending request not found.", was not observed.
+
+The stock-integrity check passed. However, the tester reported the overall test as Fail because the expected feedback was not seen. Further investigation is required to confirm whether the second approval request reached the server and whether its error message was displayed or consumed.
+
+#### Defect Investigation: D-01
+
+- **Title:** Duplicate approval feedback not observed
+- **Related Test:** TC-12
+- **Affected Area:** Blood request approval and feedback display
+- **Severity:** Low, provisionally, because no additional stock deduction was observed
+- **Status:** Open for investigation
+- **Suggested Action:** Repeat the two-tab test and verify the server response and displayed feedback before changing code
+
+### 7.5.7 Final Manual Testing Summary (Initial Run)
+
+- Total test cases: 13
+- Executed: 13
+- Passed: 12
+- Failed or requiring investigation: 1
+- Blocked: 0
+- Not executed: 0
+
+All planned manual test cases were executed. Twelve met their reported expectations. TC-12 requires further investigation of the user-visible response, although the second attempt did not reduce stock again.
+The application has not yet undergone comprehensive automated or production security testing.
 
 ## 7.6 Defect Tracking
 

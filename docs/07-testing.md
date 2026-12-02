@@ -49,8 +49,8 @@ We will record actual execution results after testing. We have not yet establish
 | TC-04 | Registration | Submit valid user information | Account is created | Pass |
 | TC-05 | Registration | Register using an existing email | Duplicate email is rejected | Pass |
 | TC-06 | Donor Management | Add valid donor information | Donor record is saved | Pass |
-| TC-07 | Stock Management | Enter a negative quantity | Update is rejected | Not Run |
-| TC-08 | Stock Management | Submit a missing quantity | Update is rejected | Not Run |
+| TC-07 | Stock Management | Enter a negative quantity | Update is rejected | Pass |
+| TC-08 | Stock Management | Submit a missing quantity | Update is rejected | Pass |
 | TC-09 | Blood Request | Submit a valid blood request | Request is saved as Pending | Not Run |
 | TC-10 | Blood Approval | Approve a request with sufficient stock | Status becomes Approved and stock decreases | Not Run |
 | TC-11 | Blood Approval | Approve a request without sufficient stock | Approval is rejected and stock remains unchanged | Not Run |
@@ -155,6 +155,38 @@ user registration, and donor management.
 
 The remaining tests cover stock validation and blood
 request processing.
+### 7.5.5 Blood Stock Validation Test Results
+
+**Test Date:** December 2, 2026  
+**Testing Type:** Manual Validation Testing  
+**Database:** bloodbank_new  
+**Blood Group Tested:** A-
+
+| Test ID | Test Input | Actual Result | Status |
+|---|---|---|---|
+| TC-07 | Negative quantity (-5) | Browser displayed a validation warning and blocked submission | Pass |
+| TC-08 | Empty quantity | PHP displayed "Units must be zero or a positive number." | Pass |
+
+#### Observations
+
+Both invalid inputs were rejected.
+
+TC-07 confirmed browser-side validation of negative stock quantities. Server-side rejection of negative quantities was not directly tested.
+
+TC-08 confirmed PHP server-side validation of an empty quantity.
+
+The existing stock quantity remained unchanged after both tests.
+
+Screenshots were captured as testing evidence.
+
+### Updated Testing Summary
+
+- Total test cases: 13
+- Executed: 8
+- Passed: 8
+- Failed: 0
+- Blocked: 0
+- Remaining: 5
 
 ## 7.6 Defect Tracking
 

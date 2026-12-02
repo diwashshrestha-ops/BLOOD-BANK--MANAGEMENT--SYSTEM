@@ -54,7 +54,7 @@ We will record actual execution results after testing. We have not yet establish
 | TC-09 | Blood Request | Submit a valid blood request | Request is saved as Pending | Pass |
 | TC-10 | Blood Approval | Approve a request with sufficient stock | Status becomes Approved and stock decreases | Pass |
 | TC-11 | Blood Approval | Approve a request without sufficient stock | Approval is rejected and stock remains unchanged | Pass |
-| TC-12 | Blood Approval | Attempt to approve the same request twice | Second approval is rejected without another deduction | Fail |
+| TC-12 | Blood Approval | Attempt to approve the same request twice | Second approval is rejected without another deduction | Pass |
 | TC-13 | Blood Request | Cancel a pending request | Status becomes Cancelled | Pass |
 ## 7.5 Test Execution
 
@@ -228,6 +228,40 @@ The stock-integrity check passed. However, the tester reported the overall test 
 
 All planned manual test cases were executed. Twelve met their reported expectations. TC-12 requires further investigation of the user-visible response, although the second attempt did not reduce stock again.
 The application has not yet undergone comprehensive automated or production security testing.
+### 7.5.8 TC-12 Retesting and Final Results
+
+**Test Date:** December 2, 2026  
+**Test Type:** Manual Regression Testing  
+**Related Investigation:** D-01
+
+The duplicate approval test was repeated using two browser tabs.
+
+During the first approval, the request status changed to Approved and the stock quantity decreased once.
+
+During the second approval attempt, the application displayed "Pending request not found." The request remained Approved and no additional stock was deducted.
+
+**Retest Result:** Pass
+
+#### Investigation D-01 — Final Status
+
+- Initial observation: Expected feedback was not seen.
+- Retest observation: Expected feedback displayed correctly.
+- Final status: Closed after successful retest; original observation not reproduced.
+- Code changes: None required based on this retest.
+
+The request remaining Approved is expected behavior because the first approval was successful.
+
+### 7.5.9 Final Testing Summary (After Retest)
+
+- Total test cases: 13
+- Executed: 13
+- Passed on latest verification: 13
+- Failed on latest verification: 0
+- Blocked: 0
+- Initial TC-12 result: Fail (feedback not observed)
+- TC-12 retest result: Pass
+
+All 13 planned manual test cases passed in their latest execution. This does not establish production readiness or replace automated and security testing.
 
 ## 7.6 Defect Tracking
 

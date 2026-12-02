@@ -48,7 +48,7 @@ We will record actual execution results after testing. We have not yet establish
 | TC-03 | Authentication | Access protected page without login | Redirect to login page | Pass |
 | TC-04 | Registration | Submit valid user information | Account is created | Pass |
 | TC-05 | Registration | Register using an existing email | Duplicate email is rejected | Pass |
-| TC-06 | Donor Management | Add valid donor information | Donor record is saved | Not Run |
+| TC-06 | Donor Management | Add valid donor information | Donor record is saved | Pass |
 | TC-07 | Stock Management | Enter a negative quantity | Update is rejected | Not Run |
 | TC-08 | Stock Management | Submit a missing quantity | Update is rejected | Not Run |
 | TC-09 | Blood Request | Submit a valid blood request | Request is saved as Pending | Not Run |
@@ -113,6 +113,48 @@ No unexpected behavior was reported during these tests.
 These results are based on manual testing.
 An automated authentication test suite has not yet
 been implemented.
+### 7.5.2 User Registration Test Results
+
+**Test Date:** December 1, 2026
+**Testing Type:** Manual Functional Testing
+**Database:** bloodbank_new
+
+| Test ID | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| TC-04 | Valid registration creates an account | Account created successfully | Pass |
+| TC-05 | Duplicate email is rejected | Duplicate registration was rejected | Pass |
+
+Both registration tests passed without unexpected behavior.
+
+### 7.5.3 Donor Management Test Results
+
+**Test Date:** December 1, 2026
+**Testing Type:** Manual Functional Testing
+**Database:** bloodbank_new
+
+| Test ID | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| TC-06 | Valid donor information is saved | Donor record saved successfully | Pass |
+
+The Add Donor feature was tested using fictional data.
+
+The donor record was successfully created, and no
+unexpected behavior was reported.
+
+### 7.5.4 Overall Testing Summary
+
+- Total test cases: 13
+- Executed: 6
+- Passed: 6
+- Failed: 0
+- Blocked: 0
+- Not yet executed: 7
+
+The completed tests cover authentication, access control,
+user registration, and donor management.
+
+The remaining tests cover stock validation and blood
+request processing.
 
 ## 7.6 Defect Tracking
 

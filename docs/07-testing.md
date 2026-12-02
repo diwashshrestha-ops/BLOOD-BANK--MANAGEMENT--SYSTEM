@@ -46,17 +46,16 @@ We will record actual execution results after testing. We have not yet establish
 | TC-01 | Admin Login | Enter correct credentials | Administrator can log in | Pass |
 | TC-02 | Admin Login | Enter incorrect password | Login is rejected | Pass |
 | TC-03 | Authentication | Access protected page without login | Redirect to login page | Pass |
-| TC-04 | Registration | Submit valid user information | Account is created | Not Run |
-| TC-05 | Registration | Register using an existing email | Duplicate email is rejected | Not Run |
-| TC-06 | Donor Management | Add valid donor information | Donor record is saved | Not Run |
-| TC-07 | Stock Management | Enter a negative quantity | Update is rejected | Not Run |
-| TC-08 | Stock Management | Submit a missing quantity | Update is rejected | Not Run |
-| TC-09 | Blood Request | Submit a valid blood request | Request is saved as Pending | Not Run |
-| TC-10 | Blood Approval | Approve a request with sufficient stock | Status becomes Approved and stock decreases | Not Run |
-| TC-11 | Blood Approval | Approve a request without sufficient stock | Approval is rejected and stock remains unchanged | Not Run |
-| TC-12 | Blood Approval | Attempt to approve the same request twice | Second approval is rejected without another deduction | Not Run |
-| TC-13 | Blood Request | Cancel a pending request | Status becomes Cancelled | Not Run |
-
+| TC-04 | Registration | Submit valid user information | Account is created | Pass |
+| TC-05 | Registration | Register using an existing email | Duplicate email is rejected | Pass |
+| TC-06 | Donor Management | Add valid donor information | Donor record is saved | Pass |
+| TC-07 | Stock Management | Enter a negative quantity | Update is rejected | Pass |
+| TC-08 | Stock Management | Submit a missing quantity | Update is rejected | Pass |
+| TC-09 | Blood Request | Submit a valid blood request | Request is saved as Pending | Pass |
+| TC-10 | Blood Approval | Approve a request with sufficient stock | Status becomes Approved and stock decreases | Pass |
+| TC-11 | Blood Approval | Approve a request without sufficient stock | Approval is rejected and stock remains unchanged | Pass |
+| TC-12 | Blood Approval | Attempt to approve the same request twice | Second approval is rejected without another deduction | Pass |
+| TC-13 | Blood Request | Cancel a pending request | Status becomes Cancelled | Pass |
 ## 7.5 Test Execution
 
 Each test will be executed on the local application.
@@ -77,7 +76,7 @@ Only tests that have actually been executed will be marked Pass or Fail.
 
 **Test Date:** December 1, 2026
 **Testing Type:** Manual Functional Testing
-**Tester:** Enter the actual tester's name
+**Tester:** Roshan
 **Environment:** Windows, XAMPP, PHP, MySQL, Google Chrome
 **Database:** bloodbank_new (local development database)
 
@@ -113,6 +112,156 @@ No unexpected behavior was reported during these tests.
 These results are based on manual testing.
 An automated authentication test suite has not yet
 been implemented.
+### 7.5.2 User Registration Test Results
+
+**Test Date:** December 1, 2026
+**Testing Type:** Manual Functional Testing
+**Database:** bloodbank_new
+
+| Test ID | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| TC-04 | Valid registration creates an account | Account created successfully | Pass |
+| TC-05 | Duplicate email is rejected | Duplicate registration was rejected | Pass |
+
+Both registration tests passed without unexpected behavior.
+
+### 7.5.3 Donor Management Test Results
+
+**Test Date:** December 1, 2026
+**Testing Type:** Manual Functional Testing
+**Database:** bloodbank_new
+
+| Test ID | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| TC-06 | Valid donor information is saved | Donor record saved successfully | Pass |
+
+The Add Donor feature was tested using fictional data.
+
+The donor record was successfully created, and no
+unexpected behavior was reported.
+
+### 7.5.4 Overall Testing Summary
+
+- Total test cases: 13
+- Executed: 6
+- Passed: 6
+- Failed: 0
+- Blocked: 0
+- Not yet executed: 7
+
+The completed tests cover authentication, access control,
+user registration, and donor management.
+
+The remaining tests cover stock validation and blood
+request processing.
+### 7.5.5 Blood Stock Validation Test Results
+
+**Test Date:** December 2, 2026  
+**Testing Type:** Manual Validation Testing  
+**Database:** bloodbank_new  
+**Blood Group Tested:** A-
+
+| Test ID | Test Input | Actual Result | Status |
+|---|---|---|---|
+| TC-07 | Negative quantity (-5) | Browser displayed a validation warning and blocked submission | Pass |
+| TC-08 | Empty quantity | PHP displayed "Units must be zero or a positive number." | Pass |
+
+#### Observations
+
+Both invalid inputs were rejected.
+
+TC-07 confirmed browser-side validation of negative stock quantities. Server-side rejection of negative quantities was not directly tested.
+
+TC-08 confirmed PHP server-side validation of an empty quantity.
+
+The existing stock quantity remained unchanged after both tests.
+
+Screenshots were captured as testing evidence.
+
+### Updated Testing Summary
+
+- Total test cases: 13
+- Executed: 8
+- Passed: 8
+- Failed: 0
+- Blocked: 0
+- Remaining: 5
+### 7.5.6 Blood Request Processing Test Results
+
+**Test Date:** December 2, 2026  
+**Testing Type:** Manual Functional and Integration Testing  
+**Database:** bloodbank_new
+
+| Test ID | Expected Result | Actual Result | Status |
+|---|---|---|---|
+| TC-09 | Valid request is saved as Pending | Request successfully submitted with Pending status | Pass |
+| TC-10 | Approval deducts stock once | Request approved and stock decreased | Pass |
+| TC-11 | Insufficient stock prevents approval | Approval rejected and stock unchanged | Pass |
+| TC-12 | Second approval is rejected without another stock deduction | Request displayed as Approved and stock remained unchanged; expected error message was not observed | Fail - feedback requires investigation |
+| TC-13 | Pending request can be cancelled | Request status changed to Cancelled | Pass |
+
+#### TC-12 Observation
+
+The same blood request was opened in two browser tabs. The first approval succeeded. When the approval action was attempted from the second tab, the request displayed as Approved, and the blood stock quantity remained unchanged.
+
+The expected error message, "Pending request not found.", was not observed.
+
+The stock-integrity check passed. However, the tester reported the overall test as Fail because the expected feedback was not seen. Further investigation is required to confirm whether the second approval request reached the server and whether its error message was displayed or consumed.
+
+#### Defect Investigation: D-01
+
+- **Title:** Duplicate approval feedback not observed
+- **Related Test:** TC-12
+- **Affected Area:** Blood request approval and feedback display
+- **Severity:** Low, provisionally, because no additional stock deduction was observed
+- **Status:** Open for investigation
+- **Suggested Action:** Repeat the two-tab test and verify the server response and displayed feedback before changing code
+
+### 7.5.7 Final Manual Testing Summary (Initial Run)
+
+- Total test cases: 13
+- Executed: 13
+- Passed: 12
+- Failed or requiring investigation: 1
+- Blocked: 0
+- Not executed: 0
+
+All planned manual test cases were executed. Twelve met their reported expectations. TC-12 requires further investigation of the user-visible response, although the second attempt did not reduce stock again.
+The application has not yet undergone comprehensive automated or production security testing.
+### 7.5.8 TC-12 Retesting and Final Results
+
+**Test Date:** December 2, 2026  
+**Test Type:** Manual Regression Testing  
+**Related Investigation:** D-01
+
+The duplicate approval test was repeated using two browser tabs.
+
+During the first approval, the request status changed to Approved and the stock quantity decreased once.
+
+During the second approval attempt, the application displayed "Pending request not found." The request remained Approved and no additional stock was deducted.
+
+**Retest Result:** Pass
+
+#### Investigation D-01 — Final Status
+
+- Initial observation: Expected feedback was not seen.
+- Retest observation: Expected feedback displayed correctly.
+- Final status: Closed after successful retest; original observation not reproduced.
+- Code changes: None required based on this retest.
+
+The request remaining Approved is expected behavior because the first approval was successful.
+
+### 7.5.9 Final Testing Summary (After Retest)
+
+- Total test cases: 13
+- Executed: 13
+- Passed on latest verification: 13
+- Failed on latest verification: 0
+- Blocked: 0
+- Initial TC-12 result: Fail (feedback not observed)
+- TC-12 retest result: Pass
+
+All 13 planned manual test cases passed in their latest execution. This does not establish production readiness or replace automated and security testing.
 
 ## 7.6 Defect Tracking
 

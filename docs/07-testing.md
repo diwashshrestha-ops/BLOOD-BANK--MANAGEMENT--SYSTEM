@@ -25,8 +25,11 @@ The application is developed using:
 - Windows
 - Visual Studio Code
 
-We will test the application locally using XAMPP and a separate database containing test data.
+Manual testing was performed locally on Windows using XAMPP,
+PHP, MySQL/MariaDB, and Google Chrome.
 
+The tests used the existing local development database named
+bloodbank_new. Fictional test data was used where applicable.
 ## 7.3 Testing Approach
 
 We plan to perform functional testing, input validation testing, and integration testing.
@@ -89,7 +92,7 @@ Blood Bank Management System.
 | TC-02 | Incorrect password is rejected | Invalid login rejected | Pass |
 | TC-03 | Unauthenticated dashboard access is denied | Redirected to admin login page | Pass |
 
-### Test Summary
+### Interim Test Summary (TC-01 to TC-03)
 
 - Total test cases defined: 13
 - Test cases executed: 3
@@ -140,8 +143,7 @@ The Add Donor feature was tested using fictional data.
 The donor record was successfully created, and no
 unexpected behavior was reported.
 
-### 7.5.4 Overall Testing Summary
-
+### 7.5.4 Interim Testing Summary (TC-01 to TC-06)
 - Total test cases: 13
 - Executed: 6
 - Passed: 6
@@ -178,8 +180,7 @@ The existing stock quantity remained unchanged after both tests.
 
 Screenshots were captured as testing evidence.
 
-### Updated Testing Summary
-
+### Interim Testing Summary (TC-01 to TC-08)
 - Total test cases: 13
 - Executed: 8
 - Passed: 8
@@ -214,7 +215,8 @@ The stock-integrity check passed. However, the tester reported the overall test 
 - **Related Test:** TC-12
 - **Affected Area:** Blood request approval and feedback display
 - **Severity:** Low, provisionally, because no additional stock deduction was observed
-- **Status:** Open for investigation
+- **Status at initial execution:** Open for investigation
+- **Final status:** Closed after successful retest (see Section 7.5.8)
 - **Suggested Action:** Repeat the two-tab test and verify the server response and displayed feedback before changing code
 
 ### 7.5.7 Final Manual Testing Summary (Initial Run)
@@ -286,6 +288,16 @@ We will record completed reviews as evidence rather than claiming formal inspect
 
 ## 7.8 Conclusion
 
-Testing will help our team identify defects and verify the reliability of the existing Blood Bank Management System.
+We completed 13 manual test cases covering administrator
+authentication, user registration, donor management,
+blood stock validation, and blood request processing.
 
-The results will be used to guide further improvements and support the final Software Engineering documentation.
+TC-12 initially required investigation because the expected
+error message was not observed. After repeating the test,
+the expected message appeared and stock remained unchanged.
+
+All 13 test cases passed on their latest execution.
+
+These results provide evidence that the tested functions
+behaved as expected in our local environment. Automated
+testing and further security improvements remain future work.

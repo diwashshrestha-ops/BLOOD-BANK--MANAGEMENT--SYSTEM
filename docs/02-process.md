@@ -30,18 +30,21 @@ Each increment follows four main software process activities:
 
 This approach allows our team to work on different parts of the application while maintaining an existing codebase.
 
-### Planned Development Increments
+### Development Increments and Current Status
 
 | Increment | Development Activity | Status |
 |---|---|---|
-| 1 | Review existing system and create baseline documentation | Completed |
-| 2 | Requirements analysis and UML system modeling | Planned |
+| 1 | Review the existing system and create baseline documentation | Completed |
+| 2 | Requirements analysis, UML modeling, and architecture | Completed |
 | 3 | Improve authentication and application security | Planned |
-| 4 | Improve blood request and stock management | Planned |
-| 5 | Execute software tests and correct identified defects | Planned |
-| 6 | Finalize documentation and maintenance plan | Planned |
+| 4 | Improve blood request and stock management | Partially completed |
+| 5 | Execute manual tests and investigate defects | Completed |
+| 6 | Finalize documentation and maintenance planning | Completed |
 
-The work may overlap because software engineering activities are not always completed in a strict sequence.
+Increment 4 includes the stock input validation improvement and verification of blood request processing. Further stock auditing and security improvements remain planned.
+
+The completed testing work included 13 manual test cases. TC-12 was investigated and passed on retesting.
+
 
 ## 2.3 Agile Development Practices
 
@@ -162,31 +165,46 @@ Pull Requests allow team members to compare their changes with the main branch b
 
 We intend to use Pull Requests to support code review, prevent accidental overwriting of changes, and maintain a record of development activities.
 
-## 2.6 Development Activities Completed So Far
+## 2.6 Development Activities Completed
 
-The following activities have already been recorded in our GitHub repository.
+The team completed the following activities using Git and GitHub.
 
-### Blood Stock Validation Improvement
+### Stock Validation Improvement
 
-On November 28, 2026, a change was committed to `stock/update_stock.php` to reject missing blood stock quantity inputs.
+On November 28, 2026, the team improved `stock/update_stock.php` to reject missing quantity inputs.
 
-This is an example of improving an existing module rather than developing the entire application again.
+This change was recorded in commit `7ae2eb24`.
 
-### Project Baseline Documentation
+### Documentation and Pull Requests
 
-On December 1, 2026, we created the `docs/project-baseline` branch and added:
+| Pull Request | Completed Work |
+|---|---|
+| #1 | Project baseline |
+| #2 | Software process and Agile methodology |
+| #3 | Project vision and requirements engineering |
+| #4 | UML system modeling and architectural design |
+| #5 | Software testing and maintenance planning |
+| #6 | Design, implementation, and software reuse |
 
-`docs/00-project-baseline.md`
+All six Pull Requests were merged into the team's `main` branch.
 
-This file documents the existing project features, technology stack, and planned Software Engineering improvements.
+### Manual Software Testing
 
-### Pull Request #1
+The team executed 13 manual tests using Windows, XAMPP, and a local MySQL/MariaDB database.
 
-The baseline documentation was submitted through GitHub Pull Request #1 and merged into the team's `main` branch.
+The tests covered authentication, registration, donor management, stock validation, and blood request processing.
 
-This demonstrates the initial use of branching, committing, publishing, Pull Requests, and merging.
+TC-12 initially required investigation because the expected feedback was not observed. During retesting, the correct error message appeared, and no duplicate stock deduction occurred.
 
-Further code reviews, testing activities, and implementation changes will be recorded as development continues.
+All 13 planned tests passed on their latest execution.
+
+The results are documented in `docs/07-testing.md`.
+
+### Remaining Improvements
+
+Security hardening, automated testing, and detailed stock adjustment history remain future work.
+
+The completed work demonstrates incremental improvement, documentation, testing, and collaboration on an existing software project.
 
 ## 2.7 Advantages and Limitations
 

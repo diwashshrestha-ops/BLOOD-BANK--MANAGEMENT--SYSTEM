@@ -45,4 +45,19 @@ function answer_hash($answer) {
 function answer_verify($answer, $hash) {
     return password_verify(strtolower(trim($answer)), $hash);
 }
+
+// A session-bound token protects forms that change data from cross-site requests.
+function csrf_token() {
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function csrf_valid() {
+    $submitted = $_POST['csrf_token'] ?? null;
+    return is_string($submitted)
+        && isset($_SESSION['csrf_token'])
+        && hash_equals($_SESSION['csrf_token'], $submitted);
+}
 ?>

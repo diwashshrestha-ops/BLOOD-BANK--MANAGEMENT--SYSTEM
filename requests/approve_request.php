@@ -8,6 +8,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('requests/admin_requests.php');
 }
 
+if (!csrf_valid()) {
+    flash_set('error', 'Invalid form submission. Please reload and try again.');
+    redirect('requests/admin_requests.php');
+}
+
 $id = (int)($_POST['id'] ?? 0);
 if ($id <= 0) {
     flash_set('error', 'Invalid request id.');

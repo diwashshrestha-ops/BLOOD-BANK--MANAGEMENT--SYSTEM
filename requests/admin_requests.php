@@ -51,10 +51,12 @@ if (in_array($status, $allowedStatus, true)) {
                     <?php if ($row['status'] === 'Pending') { ?>
                         <form method="POST" action="<?php echo BASE_URL; ?>requests/approve_request.php" class="inline-form">
                             <input type="hidden" name="id" value="<?php echo e($row['id']); ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
                             <button class="btn small-btn" type="submit">Approve</button>
                         </form>
                         <form method="POST" action="<?php echo BASE_URL; ?>requests/cancel_request.php" class="inline-form">
                             <input type="hidden" name="id" value="<?php echo e($row['id']); ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo e(csrf_token()); ?>">
                             <button class="btn danger small-btn" type="submit">Cancel</button>
                         </form>
                     <?php } else {

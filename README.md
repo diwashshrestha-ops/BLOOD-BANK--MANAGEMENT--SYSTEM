@@ -1,107 +1,156 @@
-# 🩸 Blood Bank Management System
+# Blood Bank Management System
 
-Web Programming Final Project — PHP & MySQL Based Blood Bank Management System
+**Software Engineering Course Project | PHP and MySQL**
 
----
+The Blood Bank Management System is a web application for managing donor and receiver records, blood inventory, and blood requests. Administrators can review requests and manage records, while registered users can submit requests and view their status.
 
-## 📖 Project Overview
+This application began as a Web Programming project. For the Software Engineering course, our team reviewed its requirements, created UML and architectural documentation, improved input validation, tested the main workflows, and prepared a maintenance plan.
 
-The Blood Bank Management System is a web-based application developed using PHP, MySQL, HTML, CSS, and JavaScript.
+> **Educational prototype:** This project is for coursework and demonstration only. It has not been evaluated for real clinical or blood bank operations.
 
-The system allows administrators and users to efficiently manage blood donors, receivers, blood stock, and blood requests through a centralized platform.
+## Features
 
-The application helps improve blood bank operations by maintaining accurate records, monitoring blood inventory, and processing blood requests securely and efficiently.
+- Administrator login and dashboard
+- User registration, login, and profile viewing
+- Donor and receiver record management
+- Blood stock viewing and updates
+- Blood request submission and history
+- Request approval and cancellation
+- Inventory deduction when a valid request is approved
+- Basic validation and feedback messages
+- Password recovery using security questions (see limitations)
 
----
+## Technology
 
-## ✨ Features
+- PHP, HTML, CSS, JavaScript
+- MySQL/MariaDB (MySQLi database access)
+- Apache via XAMPP for local development
+- Git and GitHub for team collaboration
 
-➕ Add and manage donors
+## Getting Started (Windows and XAMPP)
 
-➕ Add and manage receivers
+### Requirements
 
-🩸 Manage blood inventory
+- XAMPP with Apache, PHP, and MySQL/MariaDB
+- A web browser
+- Git or GitHub Desktop (optional if downloading the repository as a ZIP)
 
-📅 Submit blood requests
+### 1. Get the source code
 
-✅ Approve blood requests
+Clone the repository into your XAMPP `htdocs` folder:
 
-❌ Cancel blood requests
-
-📋 View blood request history
-
-👤 User registration and login
-
-👨‍💼 Admin dashboard and management
-
-🔒 Secure session-based authentication
-
-🔑 Password recovery functionality
-
-💾 Database-driven record management
-
----
-
-## 👥 Team Members And Responsibilities
-
-| No. | Name | Role | Main Responsibility |
-|------|------|------|---------------------|
-| 1 | KARKI ABISHEK | Team Leader | Admin Authentication, Dashboard, Project Integration |
-| 2 | SHRESTHA DIWASH | Request Management | Blood Request Workflow, Approval, Cancellation |
-| 3 | KHADKA SANTOSH | Donor, Receiver & Stock Management | Donor CRUD, Receiver CRUD, Blood Stock Management |
-| 4 | ROSHAN DHUNGEL | User Management | Registration, Login, Profile Management |
-
----
-
-## 📂 Project Structure
-
-```text
-bloodbank_final/
-│
-├── css/
-├── donor/
-├── receiver/
-├── requests/
-├── stock/
-├── user/
-├── includes/
-├── password/
-├── qr/
-│
-├── bloodbank.sql
-├── dashboard.php
-├── login.php
-├── logout.php
-├── change_admin.php
-└── README.md
+```bash
+git clone https://github.com/diwashshrestha-ops/BLOOD-BANK--MANAGEMENT--SYSTEM.git
 ```
 
----
+The project should be inside a folder such as:
 
-## 📚 Technologies Used
+```text
+C:\xampp\htdocs\BLOOD-BANK--MANAGEMENT--SYSTEM\
+```
 
-- PHP
-- MySQL
-- HTML5
-- CSS3
-- JavaScript
-- XAMPP
-- Git
-- GitHub
+If you use GitHub Desktop, clone the repository and select `C:\xampp\htdocs` as the local parent folder.
 
----
+### 2. Start XAMPP
 
-## 🏁 Final Notes
+Open the XAMPP Control Panel and start **Apache** and **MySQL**.
 
-This project was developed as part of the Web Programming Final Project and demonstrates practical implementation of:
+Open `http://localhost/phpmyadmin` to confirm the database server is accessible.
 
-- Authentication and Authorization
-- CRUD Operations
-- Blood Inventory Management
-- Request Processing Workflow
-- Session Management
-- Database Integration
-- Team Collaboration Using GitHub
+### 3. Import the database
 
-⭐ If you like this project, give it a star on GitHub!
+In phpMyAdmin, choose **Import**, select `bloodbank.sql` from the project folder, and run the import.
 
+The SQL file creates and uses a database named `bloodbank` and initializes six tables:
+
+- `admin`
+- `users`
+- `donors`
+- `receivers`
+- `blood_stock`
+- `blood_requests`
+
+**Important:** The SQL script contains `DROP TABLE IF EXISTS` statements. Import it **only into a fresh or backed-up test environment**. Reimporting it can delete existing data in the selected `bloodbank` database.
+
+### 4. Check the database configuration
+
+Open `includes/config.php`. Its database settings must match your local XAMPP setup.
+
+The repository expects the database name `bloodbank` by default. If your local setup uses a different name, update the local configuration accordingly.
+
+Do not commit local passwords, machine-specific changes, or other private information to the shared repository.
+
+### 5. Open the application
+
+For the folder name shown above, use:
+
+- Home: `http://localhost/BLOOD-BANK--MANAGEMENT--SYSTEM/`
+- Administrator login: `http://localhost/BLOOD-BANK--MANAGEMENT--SYSTEM/login.php`
+- User login: `http://localhost/BLOOD-BANK--MANAGEMENT--SYSTEM/user/user_login.php`
+- User registration: `http://localhost/BLOOD-BANK--MANAGEMENT--SYSTEM/user/register.php`
+
+The SQL seed contains a demo administrator account. The current login page also reveals demo credentials; change them for any environment shared with other people. Do not use the demonstration account for real data.
+
+## How the Main Workflow Works
+
+1. A registered user submits a blood request. New requests are saved as `Pending`.
+2. An administrator views the pending request.
+3. If sufficient blood stock exists, the administrator approves it.
+4. The application uses a database transaction to update the request to `Approved` and deduct inventory units together.
+5. If there is insufficient stock, the approval is rejected. A pending request may also be cancelled.
+6. A repeated attempt to approve an already-approved request is rejected without a second stock deduction.
+
+## Project Documentation
+
+The `docs/` folder contains the Software Engineering deliverables:
+
+| File | Content |
+|---|---|
+| `00-project-baseline.md` | Original system baseline |
+| `01-vision.md` | Executive summary and project vision |
+| `02-process.md` | Incremental development and team workflow |
+| `03-requirements.md` | User stories, functional and non-functional requirements |
+| `04-modeling.md` | UML and database models |
+| `05-architecture.md` | Architectural views and design decisions |
+| `06-implementation-reuse.md` | PHP implementation and software reuse |
+| `07-testing.md` | Manual test cases, results, and retesting |
+| `08-maintenance.md` | Software evolution and maintenance plan |
+
+## Testing Summary
+
+The team documented **13 manually executed tests** using a local Windows/XAMPP environment.
+
+The tests covered administrator authentication, user registration, donor management, stock quantity validation, and blood request processing.
+
+- Initial test run: 12 passed, 1 required investigation (TC-12).
+- TC-12 retest: passed; the expected error was displayed and there was no duplicate stock deduction.
+- Latest recorded outcome: **13 passed, 0 failed**.
+
+The test details and observations are recorded in `docs/07-testing.md`. There is no complete automated test suite or production security assessment.
+
+## Team and Contributions
+
+| Team Member | Software Engineering Responsibilities |
+|---|---|
+| Abishek Karki | Project vision, requirements analysis, user stories |
+| Diwash Shrestha | Software process, development coordination, implementation and reuse documentation |
+| Santosh Khadka | System modeling, architecture, database design |
+| Roshan Dhungel | Software testing, quality assurance, maintenance planning |
+
+The team used branches, commits, and Pull Requests to integrate the project work. The six documentation Pull Requests are recorded in the GitHub repository history.
+
+## Known Limitations and Planned Improvements
+
+- Demo administrator credentials are visible in the current application and SQL seed.
+- State-changing forms do not yet include CSRF protection.
+- Security-question-based password recovery needs a stronger design.
+- Local database settings are stored in a tracked PHP file rather than a separate private configuration.
+- Automated tests, inventory adjustment history, and automated database backups are not yet implemented.
+- Some PHP pages combine database logic and HTML presentation.
+- Seed data should be reviewed and anonymized before broader sharing.
+
+These items are **not completed features**. The project remains an educational prototype and should not be used for real patient records or clinical blood inventory.
+
+## Licensing
+
+This repository does not currently contain a project-level `LICENSE` file. The team should select and document a license before offering the source code for reuse beyond its current context.

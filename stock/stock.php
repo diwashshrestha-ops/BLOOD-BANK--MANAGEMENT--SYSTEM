@@ -6,6 +6,7 @@ require_once '../includes/header.php';
 $rows = mysqli_query($conn, "SELECT * FROM blood_stock ORDER BY FIELD(blood_group, 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')");
 ?>
 <h2 class="page-title">Blood Stock</h2>
+<p><a class="btn" href="<?php echo BASE_URL; ?>stock/history.php">View Adjustment History</a></p>
 <table>
     <tr>
         <th>Blood Group</th>

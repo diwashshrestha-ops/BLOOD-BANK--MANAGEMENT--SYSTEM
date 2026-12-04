@@ -11,7 +11,7 @@ Software maintenance means updating and improving software after its initial dev
 
 Our Blood Bank Management System was originally developed for a Web Programming course using PHP and MySQL.
 
-For the Software Engineering project, we reviewed the existing system, documented its requirements and architecture, tested its functionality, and identified possible improvements.
+For the Software Engineering project, we reviewed the existing system, documented its requirements and architecture, tested its functionality, and implemented incremental security and inventory history improvements.
 
 The purpose of maintenance is to keep the application working correctly and make it easier for future developers to understand and modify.
 
@@ -30,7 +30,7 @@ The main modules are:
 - Password recovery
 - Database management
 
-Future improvements will be added gradually and tested before being merged into the main GitHub branch.
+The team added selected CSRF protection in PR #8 and blood stock adjustment history in PR #9. Future improvements will continue through small, tested changes.
 
 ## 8.3 Types of Software Maintenance
 
@@ -54,6 +54,18 @@ During the Software Engineering work, the team improved `stock/update_stock.php`
 This change helps prevent invalid inventory values from being submitted.
 
 The improvement is recorded in GitHub commit `7ae2eb24`.
+
+### CSRF Protection for Administrator Actions (PR #8)
+
+Reusable session-based token helpers were added in `includes/functions.php`. Tokens are checked when an administrator updates blood stock, approves a blood request, or cancels a blood request.
+
+Six manual checks passed, including rejection of tampered tokens. This is **partial CSRF coverage**; other state-changing forms still need review.
+
+### Blood Stock Adjustment History (PR #9)
+
+The team added `database/migrations/001_create_stock_adjustments.sql`, a shared audit helper, and `stock/history.php`. Manual updates require a reason; both manual changes and approved-request deductions record quantities, administrator, type, and time.
+
+Database transactions keep each stock change and its history record together. Six manual checks passed. The migration must be run separately in each existing development database; the original `bloodbank.sql` must not be re-imported over existing records.
 
 ### Software Documentation
 
@@ -115,15 +127,15 @@ The following improvements are recommended for future development.
 | Priority | Improvement | Reason | Current Status |
 |---|---|---|---|
 | High | Remove exposed default administrator credentials | Improve account security | Planned |
-| High | Add CSRF protection to forms | Protect actions that change records | Planned |
-| High | Improve password recovery security | Reduce the risk of unauthorized account recovery | Planned |
-| High | Separate local database configuration | Avoid sharing machine-specific settings | Planned |
-| Medium | Add automated regression tests | Reduce repeated manual testing | Planned |
-| Medium | Add blood stock movement history | Record why inventory quantities change | Planned |
-| Medium | Improve database backup and recovery procedures | Reduce risk of data loss | Planned |
-| Low | Improve interface consistency and navigation | Make the application easier to use | Planned |
+| High | Add CSRF protection to forms | Protect actions that change records | **Partially implemented (PR #8)**; other forms remain |
+| High | Improve password recovery security | Reduce unauthorized recovery risk | Planned |
+| High | Separate local database configuration | Avoid machine-specific tracked settings | Planned |
+| Medium | Add automated regression tests | Improve repeatability | Planned |
+| Medium | Record blood stock adjustment history | Track inventory changes and reasons | **Implemented (PR #9)** |
+| Medium | Improve database backups and recovery | Reduce risk of data loss | Planned |
+| Low | Improve interface consistency and navigation | Improve usability | Planned |
 
-These improvements have not been marked as completed because they have not yet been implemented and verified.
+Completed improvements are supported by merged code changes and reported manual testing. Partial CSRF coverage and other planned work should not be presented as completed.
 
 ## 8.7 Source Code Maintainability
 
@@ -174,7 +186,7 @@ This is a future maintenance plan, not a record of work already completed.
 | Period | Planned Activities | Main Objective |
 |---|---|---|
 | Year 1 | Correct identified problems, improve security, add repeatable tests, and improve setup documentation | Improve reliability and maintainability |
-| Year 2 | Improve reports, stock history, user experience, and compatibility with supported software versions | Improve functionality |
+| Year 2 | Extend inventory history reporting, improve user experience, and review compatibility with supported software versions | Improve functionality |
 | Year 3 | Review architecture, simplify complicated code, improve test coverage, and update technical documentation | Support long-term maintenance and handover |
 
 Any future changes should be reviewed against the application's requirements and tested before release.
@@ -198,7 +210,7 @@ A future developer should receive:
 
 1. The GitHub repository and README.
 2. The database schema in `bloodbank.sql`.
-3. Instructions for running PHP and MySQL with XAMPP.
+3. Instructions for running PHP and MySQL with XAMPP, including the `database/migrations/001_create_stock_adjustments.sql` migration.
 4. Requirements and architecture documentation.
 5. Test cases and their recorded results.
 6. Known limitations and planned improvements.
@@ -214,14 +226,13 @@ Although the planned manual tests passed on their latest execution, additional w
 
 The system has not been validated for clinical blood bank operations. It does not provide complete medical eligibility checking, blood compatibility verification, or a certified blood supply chain.
 
-Security reviews, automated tests, deployment safeguards, and stronger inventory auditing are necessary before considering operational use.
+Broader security review, automated tests, deployment safeguards, and more complete inventory auditing remain necessary before considering operational use.
 
 ## 8.12 Conclusion
 
-Software evolution and maintenance are important because an application must continue to work as requirements change.
+The team documented and tested the original Blood Bank Management System, improved stock input validation, then implemented two additional changes: selected administrator-action CSRF protection (PR #8) and blood stock adjustment history (PR #9).
 
-For our Blood Bank Management System, we documented the existing code, improved stock input validation, performed manual tests, and recorded potential improvements.
+Manual verification covered the original 13 tests, six CSRF checks, and six history checks. The new history migration and the limitations of partial CSRF coverage are recorded for future developers.
 
-Our future maintenance plan focuses on security, reliability, code quality, database management, and easier handover to future developers.
+The project remains an educational prototype. Further security work, automated testing, and database maintenance procedures are future priorities.
 
-By using GitHub, clear documentation, small changes, and repeated testing, we can maintain and improve the project in an organized way.

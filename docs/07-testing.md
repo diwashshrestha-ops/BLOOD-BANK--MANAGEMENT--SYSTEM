@@ -10,7 +10,7 @@
 
 Software testing helps us check whether the application works according to its requirements.
 
-For our Blood Bank Management System, we will test the existing features, including user authentication, donor management, blood stock updates, and blood request processing.
+For our Blood Bank Management System, we tested user authentication, donor management, stock updates, and blood request processing. We later tested CSRF protection and stock adjustment history added during the Software Engineering work.
 
 We will compare actual results with expected results and record any problems found during testing.
 
@@ -32,7 +32,7 @@ The tests used the existing local development database named
 bloodbank_new. Fictional test data was used where applicable.
 ## 7.3 Testing Approach
 
-We plan to perform functional testing, input validation testing, and integration testing.
+We performed manual functional, input validation, integration, and selected security-focused negative testing.
 
 **Functional Testing:** Check whether individual features behave according to their requirements.
 
@@ -74,7 +74,7 @@ For each test, we will record:
 - Pass or Fail status
 - Screenshot or other evidence where appropriate
 
-Only tests that have actually been executed will be marked Pass or Fail.
+Only executed tests are marked Pass or Fail. New feature tests are recorded separately to preserve the original 13-case test history.
 ### 7.5.1 Administrator Authentication Test Results
 
 **Test Date:** December 1, 2026
@@ -265,6 +265,53 @@ The request remaining Approved is expected behavior because the first approval w
 
 All 13 planned manual test cases passed in their latest execution. This does not establish production readiness or replace automated and security testing.
 
+### 7.5.10 CSRF Protection Checks (PR #8)
+
+**Test Date:** December 3, 2026  
+**Type:** Manual functional and security-focused testing  
+**Environment:** Windows, XAMPP, PHP, MySQL/MariaDB, browser  
+**Code Change:** [PR #8 — CSRF Protection](https://github.com/diwashshrestha-ops/BLOOD-BANK--MANAGEMENT--SYSTEM/pull/8)
+
+| Test ID | Scenario | Actual Result | Status |
+|---|---|---|---|
+| CSRF-01 | Submit stock update with valid form | Stock updated | Pass |
+| CSRF-02 | Submit stock update with invalid CSRF token | Request rejected; stock unchanged | Pass |
+| CSRF-03 | Approve eligible request with valid token | Request approved | Pass |
+| CSRF-04 | Attempt approval with invalid CSRF token | Rejected; request and stock unchanged | Pass |
+| CSRF-05 | Cancel pending request with valid token | Request cancelled | Pass |
+| CSRF-06 | Attempt cancellation with invalid CSRF token | Rejected; request unchanged | Pass |
+
+**Results:** 6 checks passed, 0 failed. Other state-changing forms were not covered by this change.
+
+### 7.5.11 Blood Stock Adjustment History Checks (PR #9)
+
+**Test Date:** December 4, 2026  
+**Type:** Manual functional, integration, and negative testing  
+**Environment:** Windows, XAMPP, PHP, MySQL/MariaDB, browser  
+**Code Change:** [PR #9 — Blood Stock Adjustment History](https://github.com/diwashshrestha-ops/BLOOD-BANK--MANAGEMENT--SYSTEM/pull/9)
+
+| Test ID | Scenario | Actual Result | Status |
+|---|---|---|---|
+| SA-01 | Manually adjust stock with a reason | Stock changed and history recorded | Pass |
+| SA-02 | Approve eligible request | Stock deduction recorded in history | Pass |
+| SA-03 | Submit invalid CSRF token | No stock change or history row | Pass |
+| SA-04 | Submit missing adjustment reason | Update rejected; stock/history unchanged | Pass |
+| SA-05 | Approve with insufficient stock | Approval rejected; no stock/history change | Pass |
+| SA-06 | Approve same request twice | No second deduction or duplicate history row | Pass |
+
+**Results:** 6 checks passed, 0 failed. Testing used the newly created `stock_adjustments` table in the existing local development database.
+
+### 7.5.12 Current Manual Testing Summary
+
+| Testing Round | Pass | Fail (Latest Verification) |
+|---|---:|---:|
+| Original tests (TC-01–TC-13) | 13 | 0 |
+| CSRF protection (CSRF-01–CSRF-06) | 6 | 0 |
+| Stock history (SA-01–SA-06) | 6 | 0 |
+| **Total reported checks** | **25** | **0** |
+
+Several tests cover similar workflows and should not be treated as independent test coverage. TC-12 initially failed because expected feedback was not observed; its retest passed. No automated test suite or production-grade security assessment was performed.
+
 ## 7.6 Defect Tracking
 
 If a test fails, we will record:
@@ -278,7 +325,7 @@ If a test fails, we will record:
 
 ## 7.7 Code Review and Quality Management
 
-We use GitHub branches and Pull Requests to manage changes.
+We use GitHub branches and Pull Requests to manage changes. CSRF protection and stock history were merged separately in PR #8 and PR #9.
 
 For future changes, we plan to ask another team member to review the code before merging it into the main branch.
 
@@ -288,16 +335,9 @@ We will record completed reviews as evidence rather than claiming formal inspect
 
 ## 7.8 Conclusion
 
-We completed 13 manual test cases covering administrator
-authentication, user registration, donor management,
-blood stock validation, and blood request processing.
+The original 13 manual functional tests passed on their latest execution; TC-12 initially required investigation and passed on retesting.
 
-TC-12 initially required investigation because the expected
-error message was not observed. After repeating the test,
-the expected message appeared and stock remained unchanged.
+The team subsequently reported six passing CSRF checks and six passing stock adjustment history checks after the corresponding improvements were implemented. Across these three rounds, 25 manually recorded checks passed on their latest verification.
 
-All 13 test cases passed on their latest execution.
+These results support the tested workflows in the local development environment. The project still requires broader security review and automated testing before any use outside its educational demonstration setting.
 
-These results provide evidence that the tested functions
-behaved as expected in our local environment. Automated
-testing and further security improvements remain future work.

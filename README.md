@@ -4,7 +4,7 @@
 
 The Blood Bank Management System is a web application for managing donor and receiver records, blood inventory, and blood requests. Administrators can review requests and manage records, while registered users can submit requests and view their status.
 
-This application began as a Web Programming project. For the Software Engineering course, our team reviewed its requirements, created UML and architectural documentation, improved input validation, tested the main workflows, and prepared a maintenance plan.
+This application began as a Web Programming project. For the Software Engineering course, our team reviewed its requirements, created UML and architectural documentation, improved input validation, added selected administrator-action CSRF protection, implemented stock adjustment history, tested the main workflows, and prepared a maintenance plan.
 
 > **Educational prototype:** This project is for coursework and demonstration only. It has not been evaluated for real clinical or blood bank operations.
 
@@ -13,7 +13,9 @@ This application began as a Web Programming project. For the Software Engineerin
 - Administrator login and dashboard
 - User registration, login, and profile viewing
 - Donor and receiver record management
-- Blood stock viewing and updates
+- Blood stock viewing and updates with required adjustment reasons
+- Administrator-only stock adjustment history (quantity changes, reason, administrator, and date)
+- CSRF tokens for administrator stock updates and request approval/cancellation
 - Blood request submission and history
 - Request approval and cancellation
 - Inventory deduction when a valid request is approved
@@ -61,7 +63,7 @@ Open `http://localhost/phpmyadmin` to confirm the database server is accessible.
 
 In phpMyAdmin, choose **Import**, select `bloodbank.sql` from the project folder, and run the import.
 
-The SQL file creates and uses a database named `bloodbank` and initializes six tables:
+The SQL file creates and uses a database named `bloodbank` and initializes the original six tables:
 
 - `admin`
 - `users`
@@ -72,7 +74,18 @@ The SQL file creates and uses a database named `bloodbank` and initializes six t
 
 **Important:** The SQL script contains `DROP TABLE IF EXISTS` statements. Import it **only into a fresh or backed-up test environment**. Reimporting it can delete existing data in the selected `bloodbank` database.
 
-### 4. Check the database configuration
+### 4. Apply the stock history migration
+
+The new feature requires a seventh table named `stock_adjustments`.
+
+1. Back up the current development database using phpMyAdmin.
+2. Select the intended database in phpMyAdmin (e.g. `bloodbank`, or your local database name).
+3. Open the **SQL** tab and run `database/migrations/001_create_stock_adjustments.sql`.
+4. Confirm that the new `stock_adjustments` table exists.
+
+For a fresh test installation, import `bloodbank.sql` first and then apply the migration. For an existing installation, **do not reimport `bloodbank.sql`**: apply the migration only. Reimporting the root SQL script can delete existing records. Each teammate must apply the migration to their own local development database.
+
+### 5. Check the database configuration
 
 Open `includes/config.php`. Its database settings must match your local XAMPP setup.
 
@@ -80,7 +93,7 @@ The repository expects the database name `bloodbank` by default. If your local s
 
 Do not commit local passwords, machine-specific changes, or other private information to the shared repository.
 
-### 5. Open the application
+### 6. Open the application
 
 For the folder name shown above, use:
 
@@ -96,9 +109,11 @@ The SQL seed contains a demo administrator account. The current login page also 
 1. A registered user submits a blood request. New requests are saved as `Pending`.
 2. An administrator views the pending request.
 3. If sufficient blood stock exists, the administrator approves it.
-4. The application uses a database transaction to update the request to `Approved` and deduct inventory units together.
-5. If there is insufficient stock, the approval is rejected. A pending request may also be cancelled.
-6. A repeated attempt to approve an already-approved request is rejected without a second stock deduction.
+4. The application uses a database transaction to approve the request, deduct stock, and write an adjustment history record together.
+5. When an administrator manually changes stock, a reason is required and the quantity change is recorded in the same transaction.
+6. Administrators can view the 100 most recent stock adjustments and filter by blood group.
+7. If stock is insufficient, approval is rejected; a pending request can also be cancelled.
+8. An already-approved request cannot be approved again, preventing duplicate deductions and history records.
 
 ## Project Documentation
 
@@ -118,15 +133,14 @@ The `docs/` folder contains the Software Engineering deliverables:
 
 ## Testing Summary
 
-The team documented **13 manually executed tests** using a local Windows/XAMPP environment.
+The team used manual testing on a local Windows/XAMPP installation:
 
-The tests covered administrator authentication, user registration, donor management, stock quantity validation, and blood request processing.
+- **Original feature tests:** TC-01 through TC-13 — 13 passed on the latest verification. TC-12 initially needed investigation and passed after retesting.
+- **CSRF checks (PR #8):** 6 passed, covering normal submissions and invalid-token rejection for administrator stock updates, approvals, and cancellations.
+- **Stock adjustment history (PR #9):** 6 passed, covering the two successful workflows and four negative tests.
+- **Recorded verification results:** 25 passing results across the three rounds. Some scenarios overlap.
 
-- Initial test run: 12 passed, 1 required investigation (TC-12).
-- TC-12 retest: passed; the expected error was displayed and there was no duplicate stock deduction.
-- Latest recorded outcome: **13 passed, 0 failed**.
-
-The test details and observations are recorded in `docs/07-testing.md`. There is no complete automated test suite or production security assessment.
+These are manually reported results, not 25 independent automated tests. There is no complete automated test suite or production security assessment. Full results are in `docs/07-testing.md`.
 
 ## Team and Contributions
 
@@ -137,19 +151,20 @@ The test details and observations are recorded in `docs/07-testing.md`. There is
 | Santosh Khadka | System modeling, architecture, database design |
 | Roshan Dhungel | Software testing, quality assurance, maintenance planning |
 
-The team used branches, commits, and Pull Requests to integrate the project work. The six documentation Pull Requests are recorded in the GitHub repository history.
+The team used branches, commits, and Pull Requests to integrate the project work. The seven documentation Pull Requests and two implemented code improvements are recorded in GitHub (CSRF protection in PR #8; stock history in PR #9).
 
 ## Known Limitations and Planned Improvements
 
-- Demo administrator credentials are visible in the current application and SQL seed.
-- State-changing forms do not yet include CSRF protection.
+- Demo administrator credentials are still displayed in the application and SQL seed; do not use them outside a development environment.
+- CSRF protection has been added for administrator stock updates, approval, and cancellation, **not every state-changing form**.
 - Security-question-based password recovery needs a stronger design.
-- Local database settings are stored in a tracked PHP file rather than a separate private configuration.
-- Automated tests, inventory adjustment history, and automated database backups are not yet implemented.
-- Some PHP pages combine database logic and HTML presentation.
-- Seed data should be reviewed and anonymized before broader sharing.
+- Local database settings are stored in tracked `includes/config.php`; keep machine-specific edits out of commits.
+- Stock history is implemented but the UI shows only the 100 most recent adjustments.
+- Automated regression tests, automated database backups, and a comprehensive security review are not yet implemented.
+- Some PHP pages mix business logic with HTML.
+- Demo/seed data needs review before broader sharing.
 
-These items are **not completed features**. The project remains an educational prototype and should not be used for real patient records or clinical blood inventory.
+This is still an **educational prototype** and must not be used for real clinical blood inventory or patient records.
 
 ## Licensing
 

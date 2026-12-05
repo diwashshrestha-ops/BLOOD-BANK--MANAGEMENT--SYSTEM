@@ -162,7 +162,7 @@ This helps the team understand the project history and identify changes made dur
 
 Pull Requests allow team members to compare their changes with the main branch before integration.
 
-The team used Pull Requests to track and integrate changes. Ten PRs were merged into `main`. The repository history shows the changed files and merge events; a separate formal automated review pipeline was not established.
+As of December 5, 2026, eleven PRs (#1–#11) had been merged into `main`. The repository history shows changed files and merge events; a separate formal automated review pipeline was not established. This report-preparation update, when merged, will appear as a later PR.
 
 ## 2.6 Development Activities Completed
 
@@ -188,8 +188,9 @@ This change was recorded in commit `7ae2eb24`.
 | #8 | CSRF protection for selected administrator actions |
 | #9 | Blood stock adjustment history and database migration |
 | #10 | Update testing and maintenance documentation after new features |
+| #11 | Align process, implementation, README and UML/database models with implemented features |
 
-PRs #1 through #10 were merged into `main` by December 4, 2026. Eight covered documentation; PRs #8 and #9 introduced the two substantive code improvements. This later consistency update can be tracked as a separate documentation PR.
+PRs #1 through #11 were merged into `main` by December 5, 2026. Nine PRs covered documentation; PRs #8 and #9 introduced the two substantive code improvements. Later report-preparation changes should be tracked separately.
 
 ### Manual Software Testing
 

@@ -125,7 +125,7 @@ The `docs/` folder contains the Software Engineering deliverables:
 | `01-vision.md` | Executive summary and project vision |
 | `02-process.md` | Incremental development and team workflow |
 | `03-requirements.md` | User stories, functional and non-functional requirements |
-| `04-modeling.md` | UML and database models |
+| `04-modeling.md` | Original UML/database models plus the new stock history extension |
 | `05-architecture.md` | Architectural views and design decisions |
 | `06-implementation-reuse.md` | PHP implementation and software reuse |
 | `07-testing.md` | Manual test cases, results, and retesting |
@@ -151,7 +151,7 @@ These are manually reported results, not 25 independent automated tests. There i
 | Santosh Khadka | System modeling, architecture, database design |
 | Roshan Dhungel | Software testing, quality assurance, maintenance planning |
 
-The team used branches, commits, and Pull Requests to integrate the project work. The seven documentation Pull Requests and two implemented code improvements are recorded in GitHub (CSRF protection in PR #8; stock history in PR #9).
+The team used branches, commits, and Pull Requests to integrate the project work. Through PR #10, eight Pull Requests covered documentation (#1–#7 and #10), while PR #8 added CSRF protection and PR #9 implemented stock adjustment history. Subsequent documentation refinements are tracked separately in GitHub.
 
 ## Known Limitations and Planned Improvements
 

@@ -36,14 +36,14 @@ This approach allows our team to work on different parts of the application whil
 |---|---|---|
 | 1 | Review the existing system and create baseline documentation | Completed |
 | 2 | Requirements analysis, UML modeling, and architecture | Completed |
-| 3 | Improve authentication and application security | Planned |
-| 4 | Improve blood request and stock management | Partially completed |
+| 3 | Add selected administrator-action CSRF protection | Completed for selected actions (PR #8); other forms remain |
+| 4 | Improve stock validation and add stock adjustment history | Completed (validation fix and PR #9) |
 | 5 | Execute manual tests and investigate defects | Completed |
 | 6 | Finalize documentation and maintenance planning | Completed |
 
-Increment 4 includes the stock input validation improvement and verification of blood request processing. Further stock auditing and security improvements remain planned.
+Increment 4 includes the missing-quantity validation fix (commit `7ae2eb24`) and the new stock-adjustment audit trail (PR #9). Increment 3 added CSRF token checks to administrator stock updates and request approval/cancellation (PR #8), but other forms are not yet protected.
 
-The completed testing work included 13 manual test cases. TC-12 was investigated and passed on retesting.
+The team recorded 13 original functional checks, six CSRF checks, and six stock-history checks (25 recorded passes on the latest verification, with some overlapping workflows). TC-12 initially required investigation and passed on retesting. Final documentation was synchronized in PR #10.
 
 
 ## 2.3 Agile Development Practices
@@ -136,16 +136,15 @@ The `main` branch contains the integrated version of the project.
 
 We create separate branches for individual development tasks.
 
-Examples:
+Examples from the merged project work:
 
 - `docs/project-baseline`
 - `docs/software-process`
-- `feature/admin-security`
-- `feature/request-security`
-- `feature/stock-improvements`
-- `feature/testing`
+- `feature/csrf-protection`
+- `feature/stock-adjustment-history`
+- `docs/final-feature-update`
 
-The feature branches are planned examples and will be created when the corresponding development work begins.
+Each branch separated one documentation or functional improvement before it was merged into `main`.
 
 ### Commit Management
 
@@ -163,7 +162,7 @@ This helps the team understand the project history and identify changes made dur
 
 Pull Requests allow team members to compare their changes with the main branch before integration.
 
-We intend to use Pull Requests to support code review, prevent accidental overwriting of changes, and maintain a record of development activities.
+The team used Pull Requests to track and integrate changes. Ten PRs were merged into `main`. The repository history shows the changed files and merge events; a separate formal automated review pipeline was not established.
 
 ## 2.6 Development Activities Completed
 
@@ -185,26 +184,28 @@ This change was recorded in commit `7ae2eb24`.
 | #4 | UML system modeling and architectural design |
 | #5 | Software testing and maintenance planning |
 | #6 | Design, implementation, and software reuse |
+| #7 | Finalize Software Engineering documentation and README |
+| #8 | CSRF protection for selected administrator actions |
+| #9 | Blood stock adjustment history and database migration |
+| #10 | Update testing and maintenance documentation after new features |
 
-All six Pull Requests were merged into the team's `main` branch.
+PRs #1 through #10 were merged into `main` by December 4, 2026. Eight covered documentation; PRs #8 and #9 introduced the two substantive code improvements. This later consistency update can be tracked as a separate documentation PR.
 
 ### Manual Software Testing
 
-The team executed 13 manual tests using Windows, XAMPP, and a local MySQL/MariaDB database.
+Testing used a local Windows/XAMPP installation with MySQL/MariaDB. The team recorded:
 
-The tests covered authentication, registration, donor management, stock validation, and blood request processing.
+- 13 original functionality checks, all passing on their latest execution after retesting TC-12.
+- 6 checks of selected administrator-action CSRF protection.
+- 6 checks of stock adjustment history, including four negative tests.
 
-TC-12 initially required investigation because the expected feedback was not observed. During retesting, the correct error message appeared, and no duplicate stock deduction occurred.
-
-All 13 planned tests passed on their latest execution.
-
-The results are documented in `docs/07-testing.md`.
+That is **25 passing check results across three rounds**. Several scenarios overlap, and no automated regression suite was implemented. The full results are recorded in `docs/07-testing.md`.
 
 ### Remaining Improvements
 
-Security hardening, automated testing, and detailed stock adjustment history remain future work.
+The project still needs broader CSRF coverage, stronger password recovery, removal of exposed demo administrator credentials, automated testing, and improved deployment safeguards. Stock adjustment history is already implemented; further reporting or export functions would be a future enhancement.
 
-The completed work demonstrates incremental improvement, documentation, testing, and collaboration on an existing software project.
+This semester's contribution demonstrates incremental code improvements, testing, modeling, documentation, and version control on an existing application.
 
 ## 2.7 Advantages and Limitations
 
@@ -234,6 +235,6 @@ We plan to reduce these problems by using separate branches, coordinating change
 
 The Incremental Development Model provides a suitable approach for improving our existing Blood Bank Management System.
 
-By combining incremental development with GitHub-based collaboration, our team aims to develop a more secure, maintainable, and well-documented application.
+By combining incremental changes, GitHub branches, manually tested security improvements, stock history, and project documentation, the team improved the existing application without rebuilding it.
 
 As the project progresses, we will record the actual implementation changes, test results, and reviews to demonstrate how Software Engineering principles were applied in practice.

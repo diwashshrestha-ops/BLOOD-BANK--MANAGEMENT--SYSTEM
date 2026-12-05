@@ -37,8 +37,7 @@ current system boundaries.
 
 ## 4.3 UML Class Diagram
 
-The following diagram represents the main data entities
-used by our application.
+The following diagram represents the **original six-table baseline** of the application from the earlier Web Programming semester. The new stock-history entity is modeled separately in Section 4.10.
 
 ```mermaid
 classDiagram
@@ -143,7 +142,7 @@ The existing PHP application mainly uses procedural code,
 so these UML classes do not represent implemented PHP
 object-oriented classes.
 
-The database contains six main tables:
+The original Web Programming database contained six main tables:
 
 - admin
 - users
@@ -160,8 +159,7 @@ application operations rather than database foreign keys.
 
 ## 4.6 UML Sequence Diagram — Blood Request Approval
 
-This sequence diagram explains how an administrator
-approves a pending blood request.
+This sequence diagram explains the **baseline request-approval workflow** before stock adjustment history was added. The extended flow also records a history entry, as described in Section 4.10.
 
 The approval process is implemented in
 `requests/approve_request.php`.
@@ -280,7 +278,7 @@ The Blood Bank Management System uses a MySQL database
 to store users, administrators, donors, receivers,
 blood inventory, and blood requests.
 
-The database currently contains six main tables.
+The diagram below documents the **original six-table database baseline**. A new seventh table was added later during the Software Engineering semester; see Section 4.10.
 
 ```mermaid
 erDiagram
@@ -389,8 +387,7 @@ This creates a one-to-many relationship:
 The foreign key uses ON DELETE CASCADE in the existing
 database schema.
 
-The other tables do not have declared foreign-key
-relationships.
+In the original six-table baseline, the other tables did not have declared foreign-key relationships. The newer `stock_adjustments` table adds a separate nullable relationship to `admin` (Section 4.10).
 
 Blood requests are matched with inventory records
 using the blood_group value in application logic.
@@ -421,8 +418,95 @@ Blood Bank Management System:
 3. System Context Diagram
 4. Database Entity Relationship Diagram
 
-The models represent the existing application's
-structure, interactions, and database organization.
+These original models represent the application baseline. Section 4.10 documents the additional CSRF checks and stock-history data introduced later in this semester. Both the baseline and extension models support the presentation of incremental changes.
+## 4.10 Software Engineering Extension — Stock Adjustment History (PR #9)
 
-They will support our architectural design,
-software implementation, and testing activities.
+This section shows how the **original Web Programming system** was extended during the Software Engineering semester. It is not part of the original six-table baseline shown above.
+
+### 4.10.1 New Data Entity (Conceptual UML Extension)
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Administrator {
+        +int id
+        +string username
+    }
+
+    class BloodStock {
+        +int id
+        +string blood_group
+        +int units
+    }
+
+    class StockAdjustment {
+        +int id
+        +string blood_group
+        +int previous_units
+        +int change_units
+        +int new_units
+        +string adjustment_type
+        +string reason
+        +int admin_id
+        +datetime created_at
+    }
+
+    Administrator "0..1" --> "0..*" StockAdjustment : recorded_by
+    StockAdjustment ..> BloodStock : matches blood_group
+```
+
+`StockAdjustment` is a conceptual data entity corresponding to the new `stock_adjustments` SQL table. The existing code is still mainly procedural PHP; these are not implemented PHP classes. The dotted `BloodStock` relationship represents application logic using a matching blood-group value, **not a database foreign key**.
+
+### 4.10.2 Database ERD Extension (Seventh Table)
+
+```mermaid
+erDiagram
+    ADMIN o|--o{ STOCK_ADJUSTMENTS : logged_by
+
+    ADMIN {
+        int id PK
+        string username UK
+    }
+
+    BLOOD_STOCK {
+        int id PK
+        string blood_group UK
+        int units
+    }
+
+    STOCK_ADJUSTMENTS {
+        int id PK
+        string blood_group
+        int previous_units
+        int change_units
+        int new_units
+        string adjustment_type
+        string reason
+        int admin_id FK
+        datetime created_at
+    }
+```
+
+**Database details:**
+
+- The original schema in `bloodbank.sql` defined **6 tables**.
+- PR #9 added `stock_adjustments` using `database/migrations/001_create_stock_adjustments.sql`, bringing a migrated development database to **7 tables**.
+- The `admin_id` column is a **nullable foreign key** to `admin.id`, with `ON DELETE SET NULL`. A history record may therefore have no associated administrator if that administrator account is deleted.
+- `stock_adjustments.blood_group` is a text value used by application logic to match `blood_stock.blood_group`; there is no foreign-key constraint connecting these two tables.
+- Audit rows store previous quantity, signed change, new quantity, adjustment type (`Manual Update` or `Request Approval`), reason, administrator, and creation time.
+
+### 4.10.3 Updated Request Approval Flow
+
+With the improvements in PR #8 and PR #9, request approval now works as follows:
+
+1. Confirm administrator login and validate the CSRF token.
+2. Begin a database transaction and lock the pending request and matching stock row.
+3. Check whether enough units are available; otherwise roll back.
+4. Deduct the stock units and mark the request `Approved`.
+5. Insert a `Request Approval` entry into `stock_adjustments` in the **same transaction**.
+6. Commit the transaction only if the stock, request, and audit operations succeed; otherwise roll back all changes.
+
+For manual stock updates, administrators provide a reason, and the application records the before/after quantities and administrator in a corresponding audit entry.
+
+**Presentation note:** Show the original diagram as the **previous-semester baseline**, then show this extension as the **new feature introduced this semester**. Do not describe the seventh table as an original feature.

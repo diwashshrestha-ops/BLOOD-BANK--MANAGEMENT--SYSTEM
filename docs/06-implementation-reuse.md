@@ -11,7 +11,7 @@ Software design explains how a system should be organized, while implementation 
 
 Our Blood Bank Management System was originally developed using PHP, MySQL, HTML, CSS, and JavaScript.
 
-For the Software Engineering project, we reviewed the existing implementation, documented its structure, and connected the source code to our requirements and UML models.
+For the Software Engineering project, we reviewed the existing implementation, documented its structure, connected it to requirements and UML models, and added selected CSRF protection and stock adjustment history.
 
 We also studied how code reuse and version control can make the application easier to maintain.
 
@@ -57,6 +57,7 @@ The following table connects our conceptual system models to the actual source c
 | Receiver | `receivers` table, `receiver/` folder | Receiver record management |
 | Blood Stock | `blood_stock` table, `stock/` folder | Inventory storage and updates |
 | Blood Request | `blood_requests` table, `requests/` folder | Request submission, approval, and cancellation |
+| Stock Adjustment (new this semester) | `stock_adjustments` table, `stock/history.php`, `includes/stock_audit.php` | Track inventory changes and administrators |
 
 Our UML class diagram is a conceptual representation of these entities.
 
@@ -109,6 +110,10 @@ This change was recorded in GitHub commit `7ae2eb24`.
 
 Our manual testing later confirmed that the application rejected a negative value through browser validation and an empty value through PHP validation.
 
+In PR #9, the team added **Blood Stock Adjustment History**. Administrators now provide a reason when manually changing stock quantities. Within a database transaction, `stock/update_stock.php` updates inventory and records the previous quantity, new quantity, difference, reason, administrator, and timestamp using `includes/stock_audit.php`. The `stock/history.php` page displays the 100 most recent adjustments and supports filtering by blood group.
+
+In PR #8, administrator stock-update forms also received CSRF token validation. CSRF validation is implemented for selected actions, not for all application forms.
+
 ### 6.4.4 Blood Request Submission
 
 Registered users submit requests through `requests/user_request.php`.
@@ -135,14 +140,15 @@ This implementation uses a MySQL database transaction.
 The main steps are:
 
 1. Check administrator authentication.
-2. Validate the submitted request ID.
+2. Validate the CSRF token and submitted request ID.
 3. Begin a database transaction.
 4. Lock and retrieve the pending request.
 5. Lock and retrieve the matching blood stock.
 6. Check whether sufficient stock is available.
 7. Deduct the requested units.
 8. Update the request status to `Approved`.
-9. Commit the transaction.
+9. Record the stock deduction in `stock_adjustments` through the shared audit helper.
+10. Commit the transaction, or roll back if any step fails.
 
 If the operation cannot be completed, the transaction is rolled back.
 
@@ -158,7 +164,7 @@ Request cancellation is implemented in `requests/cancel_request.php`.
 
 The application allows the administrator to cancel a Pending request.
 
-The SQL update checks the current request status before changing it to `Cancelled`.
+CSRF token validation runs before cancellation. The SQL update checks the current request status before changing it to `Cancelled`.
 
 This helps prevent cancellation of a request that has already been processed.
 
@@ -166,9 +172,7 @@ This helps prevent cancellation of a request that has already been processed.
 
 The application uses MySQL/MariaDB.
 
-The database schema is defined in `bloodbank.sql`.
-
-It contains six main tables:
+The **original six-table schema** is defined in `bloodbank.sql`:
 
 | Table | Purpose |
 |---|---|
@@ -178,6 +182,8 @@ It contains six main tables:
 | `receivers` | Receiver records |
 | `blood_stock` | Blood group quantities |
 | `blood_requests` | Submitted requests and their statuses |
+
+A seventh table, **`stock_adjustments`**, was added in PR #9 through the non-destructive migration `database/migrations/001_create_stock_adjustments.sql`. It records inventory changes and refers to `admin.id` through a nullable `admin_id` foreign key (`ON DELETE SET NULL`). The `blood_group` value matches stock records in application logic; it is **not** a foreign key to `blood_stock`.
 
 The database uses primary keys, unique constraints, and validation constraints.
 
@@ -201,7 +207,8 @@ The `includes/` folder contains shared files used by different parts of the appl
 |---|---|
 | `config.php` | Database settings, session initialization, and base URL configuration |
 | `db.php` | MySQL connection |
-| `functions.php` | Validation, escaping, redirects, and flash messages |
+| `functions.php` | Validation, escaping, redirects, flash messages, and CSRF helper functions |
+| `stock_audit.php` | Reusable function for recording inventory changes within database transactions |
 | `auth.php` | Administrator authentication checks |
 | `user_auth.php` | Registered-user authentication checks |
 | `header.php` | Shared administrator page layout |
@@ -266,19 +273,13 @@ This process helps track contributions and maintain a history of changes.
 
 ### Examples From Our Project
 
-The Software Engineering documentation was developed through separate branches and Pull Requests.
+The team used branches and PRs for baseline documentation, requirements, modeling, testing, and maintenance. Examples of implemented improvements include:
 
-- PR #1 — Project baseline
-- PR #2 — Software process
-- PR #3 — Vision and requirements engineering
-- PR #4 — System modeling and architectural design
-- PR #5 — Software testing and maintenance
+- PR #8 — CSRF protection for selected administrator actions (`feature/csrf-protection`).
+- PR #9 — Stock adjustment history, audit helper, and database migration (`feature/stock-adjustment-history`).
+- PR #10 — Updated documentation and test evidence after these changes (`docs/final-feature-update`).
 
-These Pull Requests were merged into our team's repository.
-
-GitHub commit history provides evidence of individual changes and incremental development.
-
-We have not established an automated continuous integration pipeline or formal automated code-review checks.
+PRs #1 through #10 were merged into the team's `main` branch by December 4, 2026. GitHub history records the actual changes. This later documentation correction is a separate follow-up. The team has not established an automated CI/CD test suite or formal automated review checks.
 
 ## 6.8 Implementation Verification
 
@@ -292,15 +293,15 @@ TC-12 initially reported an unexpected feedback result.
 
 The test was repeated, and the expected error message appeared while stock remained unchanged.
 
-All 13 planned manual test cases passed in their latest execution.
+All 13 original manual tests passed on their latest execution. Six more CSRF checks and six stock-history checks were reported as passing after PR #8 and PR #9, for **25 recorded passing checks across testing rounds** (with overlapping scenarios).
 
-These results provide evidence for the tested application functions, but they do not prove the system is free from defects.
+These results provide evidence for the tested application functions, but they do not prove the system is free from defects or replace automated security testing.
 
 ## 6.9 Current Implementation Limitations
 
 Although the application works as an educational prototype, several improvements remain necessary.
 
-**Security:** Default administrator credentials are exposed in the current project. Password recovery and forms that modify data need further security improvements.
+**Security:** Default administrator credentials are exposed in the current project. CSRF tokens protect selected administrator actions (PR #8), but other state-changing forms and password recovery need stronger protection.
 
 **Configuration:** Database settings are stored in a shared PHP configuration file. A separate local configuration approach would be safer.
 
@@ -308,20 +309,20 @@ Although the application works as an educational prototype, several improvements
 
 **Maintainability:** Some PHP pages combine HTML presentation, database queries, and application logic.
 
-**Inventory Auditing:** The system does not yet provide a complete history of stock movements with reasons and responsible users.
+**Inventory Auditing:** PR #9 added audit entries for manual stock updates and approved-request deductions. The history page shows the 100 most recent entries; complete inventory auditing across all possible workflows, reporting, and export are not yet implemented.
 
-These are known limitations and planned improvements, not completed features.
+These are the remaining limitations after the documented semester improvements; CSRF coverage and stock history are implemented within the scope described above.
 
 ## 6.10 Future Improvements
 
 The team recommends the following implementation improvements:
 
 1. Remove publicly exposed default administrator credentials.
-2. Add CSRF protection to state-changing forms.
+2. Extend CSRF protection to the remaining state-changing forms.
 3. Improve password recovery security.
 4. Separate local database settings from shared code.
 5. Add automated tests for important workflows.
-6. Add blood inventory adjustment history.
+6. Extend stock history with search, full reporting, and export.
 7. Improve separation of PHP business logic and presentation.
 8. Review software licensing and repository documentation.
 
@@ -335,6 +336,6 @@ Its main functions include authentication, donor and receiver management, blood 
 
 The project also demonstrates internal code reuse through shared PHP functions and collaboration through GitHub.
 
-By connecting the system models to the actual implementation and documenting its limitations, we have established a clearer foundation for future maintenance and development.
+By connecting system models with the existing code and adding CSRF checks and stock history, the team improved the application through incremental maintenance and created a clearer foundation for future development.
 
 The project remains an educational prototype, with further security and reliability work required before real-world deployment.

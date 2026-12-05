@@ -252,6 +252,23 @@ Therefore, we should not claim that our application's source code has been relea
 
 Selecting and documenting an appropriate license is a future project decision.
 
+### 6.6.4 Component License Audit (December 2026)
+
+The team uses these tools in the local development stack. This audit records published upstream licensing information; **the exact versions and license files installed in XAMPP must still be checked before redistributing binaries**.
+
+| Component | Role in project | Upstream license / status | Source and team action |
+|---|---|---|---|
+| PHP runtime | Runs server-side PHP code | PHP License; historically version 3.01, with version-specific terms | https://www.php.net/license/ — retain applicable notices and check the installed version |
+| Apache HTTP Server | Runs the local web server | Apache License 2.0 (current Apache HTTP Server distribution) | https://www.apache.org/licenses/LICENSE-2.0 — retain license/notice if distributing its binaries |
+| MariaDB Server | Local SQL database bundled with XAMPP | GNU GPL version 2 | https://mariadb.org/about/ — check distribution obligations if bundling or redistributing the server |
+| XAMPP | Local development distribution | Bundle of separately licensed software; individual component notices apply | https://www.apachefriends.org/about.html — review included component licenses before redistribution |
+| MySQL Community Edition | Alternative compatible database engine, if used | GNU GPL (Community Edition) | https://www.mysql.com/downloads/ — verify which database engine is installed; do not label MariaDB as Oracle MySQL |
+| HTML, CSS and JavaScript | Web formats and application code | Language/format standards, not third-party libraries by themselves | Review any separately imported frontend packages if they are introduced later |
+
+The current repository uses PHP/MySQLi and local XAMPP rather than documenting bundled third-party PHP frameworks or external APIs. We did **not** identify a separate vendored dependency manifest from the project documentation; this is not a full software-bill-of-materials audit.
+
+**Compliance decision for this course:** We do not redistribute PHP, Apache, MariaDB, or the XAMPP installer inside our GitHub project. We provide original application code and setup instructions instead. The repository itself has **no project-level `LICENSE` file**, so its source must not be presented as open-source licensed merely because its development tools are open-source. Before public redistribution under a license, the team should choose a license for its own code and preserve notices for any third-party components it actually distributes.
+
 ## 6.7 Version Control and Team Collaboration
 
 Our team uses Git and GitHub to manage software changes.

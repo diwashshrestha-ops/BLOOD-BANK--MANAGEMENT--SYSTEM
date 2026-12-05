@@ -81,10 +81,10 @@ Functional requirements describe the services that the system must provide.
 | FR-10 | Approved blood requests shall deduct the corresponding units from available stock. | Implemented |
 | FR-11 | Administrators shall be able to cancel pending blood requests. | Implemented |
 | FR-12 | Registered users shall be able to view their previous blood requests. | Implemented |
-| FR-13 | The system shall reject missing, negative, or otherwise invalid stock quantities. | Improved; requires testing |
-| FR-14 | The system shall maintain a record of stock adjustments and their reasons. | Planned improvement |
+| FR-13 | The system shall reject missing, negative, or otherwise invalid stock quantities. | Implemented; original validation tests passed on latest verification |
+| FR-14 | The system shall maintain a record of stock adjustments and their reasons. | Implemented in PR #9; manually tested |
 
-The statuses are based on our source-code review and must be confirmed through functional testing.
+Statuses reflect the merged source code and the manually reported test results in `docs/07-testing.md`. FR-14 covers manual updates and deductions from approved requests; broader audit reporting and export remain future enhancements.
 
 ## 3.5 Non-Functional Requirements
 
@@ -103,9 +103,7 @@ Non-functional requirements describe constraints and quality characteristics of 
 | NFR-09 | Usability | Forms should provide understandable labels, feedback, and validation messages. |
 | NFR-10 | Testability | Important workflows should have repeatable test cases with recorded results. |
 
-Some requirements are already supported by the application, while others represent improvements planned for this Software Engineering project.
-
-For example, the existing request approval implementation uses a database transaction, while CSRF protection and local configuration management still need improvement.
+The original application already used a database transaction for approving requests. During this semester, PR #8 added CSRF protection to administrator stock updates and request approval/cancellation, while PR #9 added stock adjustment history. NFR-03 is **partially satisfied** because other state-changing forms are not yet protected. Local configuration management (NFR-08), stronger password recovery, and comprehensive automated testing remain future work.
 
 ## 3.6 Requirements Validation and Acceptance Criteria
 

@@ -158,6 +158,25 @@ In the future, we can improve maintainability by separating database operations,
 
 We will avoid unnecessary large changes to working code.
 
+### Refactoring Strategy: Completed Work vs. Proposed Work
+
+The professor's template asks for examples of **refactoring**: internal code restructuring that preserves observable behavior. It is important not to describe every improvement as refactoring.
+
+**Completed work supported by merged commits:**
+
+- The stock adjustment history implementation (PR #9) introduced the shared helper `includes/stock_audit.php` so manual stock changes and approved-request deductions can reuse the same audit insertion operation. This is an **extraction/reuse and feature implementation** change, not pure behavior-preserving refactoring, because it adds audit records and a history page.
+- PR #8 introduced shared CSRF helper functions in `includes/functions.php` and applied them to selected administrator workflows. Reusing these helpers reduces duplicated token-handling logic, but CSRF checks **also change observable behavior** by rejecting invalid requests.
+- The quantity-validation correction (commit `7ae2eb24`) changes how invalid input is handled; it is a **bug fix**, not refactoring.
+
+**Refactoring proposed but not yet completed:**
+
+1. Extract database access from mixed PHP/HTML pages into consistent service/helper functions without changing outputs.
+2. Remove repeated input-validation code by adopting common reusable validators while preserving existing validation rules.
+3. Separate environment-specific database settings from the tracked source files.
+4. Make each behavior-preserving change in its own branch, compare behavior before and after, run the recorded regression cases, and review the diff before merging.
+
+We have not claimed a full Model-View-Controller redesign, formal test-driven development, or automated regression pipeline. Those remain future work.
+
 ## 8.8 Configuration and Database Maintenance
 
 The current system runs locally through XAMPP using PHP and MySQL/MariaDB.
